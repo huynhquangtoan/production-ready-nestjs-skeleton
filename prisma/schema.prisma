@@ -1,0 +1,78 @@
+// ==========================================
+// PRISMA SCHEMA
+// ==========================================
+// WHY THIS EXISTS:
+// Prisma schema defines your database models, relations, and configuration.
+// It serves as the single source of truth for your database structure.
+//
+// BEST PRACTICE:
+// - Use meaningful model and field names
+// - Define proper indexes for query optimization
+// - Use appropriate field types and constraints
+// - Document complex relations with comments
+//
+// NOTE: In Prisma 7+, the datasource URL is configured in prisma.config.ts
+
+generator client {
+  provider   = "prisma-client-js"
+  output     = "../src/database/generated/prisma"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// USER MODEL
+// ==========================================
+// Core user model for authentication and user management
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  firstName String?  @map("first_name")
+  lastName  String?  @map("last_name")
+  isActive  Boolean  @default(true) @map("is_active")
+  role      UserRole @default(USER)
+  
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  // Relations
+  refreshTokens RefreshToken[]
+  
+  @@map("users")
+  @@index([email])
+  @@index([isActive])
+}
+
+// ==========================================
+// REFRESH TOKEN MODEL
+// ==========================================
+// Stores refresh tokens for JWT authentication
+// Allows for token revocation and multi-device support
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  // Relations
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("refresh_tokens")
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
