@@ -113,7 +113,7 @@ async function bootstrap() {
           description: 'Enter JWT token',
           in: 'header',
         },
-        'access-token',
+        'bearer',
       )
       .addTag('Health', 'Health check endpoints')
       .addTag('Authentication', 'Auth endpoints')
